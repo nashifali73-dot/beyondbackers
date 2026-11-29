@@ -73,11 +73,8 @@ export function whatsapp(text, phone = '') {
   window.open(`${target}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
 }
 
-export const initials = (name = '') =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase() || '?';
+export function initials(name = '') {
+  const w = name.split(/\s+/).filter(Boolean);
+  if (!w.length) return '?';
+  return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[1][0]).toUpperCase();
+}

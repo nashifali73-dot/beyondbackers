@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { Chip, Seg, Avatar, Btn } from '../components/ui.jsx';
 import Icon from '../components/Icon.jsx';
 import { useAlerts } from '../components/Layout.jsx';
@@ -7,8 +7,15 @@ import { useStore, dayStats, vehicleBalance, supplierBalance, profitLoss, period
 import { inr, num, addDays, fmtDate, initials, sum, pct } from '../utils.js';
 import { vanToday, returnRate } from './common.js';
 import { cashInHand } from './Ledger.jsx';
+import MobileTabbar from '../components/MobileTabbar.jsx';
+import { useIsMobile } from '../hooks.js';
 
-const TABS = [['Home', 'home'], ['Vans', 'van'], ['Money', 'wallet'], ['Returns', 'undo'], ['Reports', 'chart']];
+const NAMES = { home: 'Home', vans: 'Vans', money: 'Money', returns: 'Returns', reports: 'Reports' };
+
+function OwnerBell() {
+  const alerts = useAlerts();
+  return <Link to="/" state={{ alerts: true }} className="iconbtn iconbtn-white" aria-label={`${alerts.length} alerts`} onClick={(e) => { e.preventDefault(); document.getElementById('owner-alerts')?.scrollIntoView({ behavior: 'smooth' }); }}><Icon name="bell" />{alerts.length ? <span className="badge">{alerts.length}</span> : null}</Link>;
+}
 
 const Row = ({ a, b, c, to }) => {
   const inner = <><div className="col"><b className="small">{a}</b>{c && <span className="xs muted">{c}</span>}</div><b className="small">{b}</b></>;
@@ -16,9 +23,12 @@ const Row = ({ a, b, c, to }) => {
 };
 const Stat = ({ a, b, note }) => <div className="mcard" style={{ gap: 4, padding: 12 }}><span className="xs muted">{a}</span><b style={{ fontSize: 20 }}>{b}</b>{note && <span className="xs muted">{note}</span>}</div>;
 
-export default function Owner() {
+export default function Owner({ tab: forced }) {
   const { db, today } = useStore();
-  const [tab, setTab] = useState('Home');
+  const params = useParams();
+  const tab = NAMES[forced || params.tab || 'home'] || 'Home';
+  const mobile = useIsMobile();
+  const ctx = useOutletContext() || {};
   const [vanType, setVanType] = useState('All');
   const s = dayStats(db, today);
   const y = dayStats(db, addDays(today, -1));
@@ -39,8 +49,11 @@ export default function Owner() {
       <div className="phone">
         <header className="phone-head">
           <Avatar text={initials(db.settings.currentUser)} kind="dark" size={44} />
-          <div className="grow"><h1>{tab === 'Home' ? `Hi, ${db.settings.currentUser}` : tab}</h1><p className="small muted">{fmtDate(today, { weekday: 'long', day: 'numeric', month: 'short' })} · Owner</p></div>
-          <Link to="/" className="iconbtn iconbtn-white" aria-label="Open full web app"><Icon name="grid" /></Link>
+          <div className="grow"><h1>{tab === 'Home' ? `Hi, ${db.settings.currentUser}` : tab === 'Vans' ? 'Vans today' : tab}</h1><p className="small muted">{fmtDate(today, { weekday: 'long', day: 'numeric', month: 'short' })} · Owner</p></div>
+          <OwnerBell />
+          {mobile
+            ? <button type="button" className="iconbtn iconbtn-white" aria-label="Open full menu" onClick={() => ctx.openMenu?.()}><Icon name="menu" /></button>
+            : <Link to="/" className="iconbtn iconbtn-white" aria-label="Open full web app"><Icon name="grid" /></Link>}
         </header>
         <div className="phone-body">
           {tab === 'Home' && <>
@@ -56,7 +69,7 @@ export default function Owner() {
               <Stat a="Credit due" b={inr(sum(owed, (x) => x.b))} note={`${owed.length} accounts`} />
               <Stat a="Return loss" b={inr(s.returnLoss)} note="today, at cost" />
             </div>
-            <div className="mcard">
+            <div className="mcard" id="owner-alerts">
               <div className="row between"><b>Needs attention</b><Chip kind="lime">{alerts.length}</Chip></div>
               {alerts.length === 0 && <span className="small muted">All clear</span>}
               {alerts.slice(0, 5).map((a, i) => (
@@ -135,9 +148,7 @@ export default function Owner() {
             <Btn kind="light" to="/reports">All reports</Btn>
           </>}
         </div>
-        <nav className="tabbar" aria-label="Owner app menu">
-          {TABS.map(([t, ic]) => <button type="button" key={t} className={tab === t ? 'on' : ''} aria-pressed={tab === t} onClick={() => { setTab(t); window.scrollTo(0, 0); }}><Icon name={ic} size={19} />{t}</button>)}
-        </nav>
+        {!mobile && <MobileTabbar mobile={false} />}
       </div>
     </div>
   );

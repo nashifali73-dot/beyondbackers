@@ -24,6 +24,11 @@ import Settings from './pages/Settings.jsx';
 import Owner from './pages/Owner.jsx';
 import Driver, { DriverPick } from './pages/Driver.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { useIsMobile } from './hooks.js';
+
+function Home() {
+  return useIsMobile() ? <Owner tab="home" /> : <Dashboard />;
+}
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -37,7 +42,8 @@ export default function App() {
       <ScrollTop />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Dashboard />} />
+          <Route index element={<Home />} />
+          <Route path="dashboard" element={<Dashboard />} />
           <Route path="production" element={<Production />} />
           <Route path="production/new" element={<ProductionEntry />} />
           <Route path="orders" element={<Orders />} />
@@ -61,6 +67,7 @@ export default function App() {
           <Route path="reports" element={<Reports />} />
           <Route path="settings" element={<Settings />} />
           <Route path="owner" element={<Owner />} />
+          <Route path="owner/:tab" element={<Owner />} />
           <Route path="driver" element={<DriverPick />} />
           <Route path="driver/:vid" element={<Driver />} />
           <Route path="driver/:vid/:tab" element={<Driver />} />

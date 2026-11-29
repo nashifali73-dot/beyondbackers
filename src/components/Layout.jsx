@@ -4,10 +4,12 @@ import Icon from './Icon.jsx';
 import { Btn, IconBtn, Modal, KV, Chip } from './ui.jsx';
 import { useStore, dayStats, materialStock, vehicleBalance, pendingReplacements, productName } from '../store.jsx';
 import { inr, num, longDate, initials } from '../utils.js';
+import MobileTabbar from './MobileTabbar.jsx';
+import { useIsMobile } from '../hooks.js';
 
 const NAV = [
   ['Operations', [
-    ['Dashboard', 'grid', '/'],
+    ['Dashboard', 'grid', '/dashboard'],
     ['Production', 'factory', '/production'],
     ['Dispatch', 'truck', '/dispatch'],
     ['Returns', 'undo', '/returns'],
@@ -164,15 +166,20 @@ export default function Layout() {
   const loc = useLocation();
   const unsettled = db.vehicles.filter((v) => v.type === 'company' && db.loads.some((l) => l.date === today && l.vehicleId === v.id) && !db.settlements.some((x) => x.date === today && x.vehicleId === v.id));
   const closed = db.dayCloses.includes(today);
-  const isApp = loc.pathname.startsWith('/owner') || loc.pathname.startsWith('/driver/');
+  const mobile = useIsMobile();
+  const isOwner = loc.pathname.startsWith('/owner') || (mobile && loc.pathname === '/');
+  const isDriver = loc.pathname.startsWith('/driver');
+  const isApp = isOwner || loc.pathname.startsWith('/driver/');
 
   return (
-    <div className={'shell' + (isApp ? ' shell-app' : '')}>
-      <div className="mobilebar">
-        <button type="button" className="iconbtn iconbtn-dark" aria-label="Open menu" onClick={() => setMenu(true)}><Icon name="menu" /></button>
-        <Link to="/" className="row gap8 brand-sm"><span className="logo">BB</span><b>Beyond Backers</b></Link>
-        <Link to="/owner" className="iconbtn iconbtn-dark" aria-label="Owner mobile view"><Icon name="phone" /></Link>
-      </div>
+    <div className={'shell' + (isApp ? ' shell-app' : '') + (mobile && !isDriver ? ' has-tabbar' : '')}>
+      {!isApp && (
+        <div className="mobilebar">
+          <button type="button" className="iconbtn iconbtn-white" aria-label="Open menu" onClick={() => setMenu(true)}><Icon name="menu" /></button>
+          <Link to="/" className="row gap8 brand-sm"><span className="logo">BB</span><b>Beyond Backers</b></Link>
+          <Link to="/dashboard" className="iconbtn iconbtn-white" aria-label="Full dashboard"><Icon name="grid" /></Link>
+        </div>
+      )}
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       <nav className={'sidebar' + (menu ? ' open' : '')} aria-label="Main menu">
         <div className="brand">
@@ -190,7 +197,7 @@ export default function Layout() {
                 : label === 'Employees' ? db.employees.filter((e) => e.active).length
                 : label === 'Partners' ? db.partners.length : null;
               return (
-                <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => 'nav-item' + (isActive ? ' active' : '')} onClick={() => setMenu(false)}>
+                <NavLink key={to} to={to} className={({ isActive }) => 'nav-item' + ((to === '/dashboard' ? isActive || (!mobile && loc.pathname === '/') : to === '/owner' ? isOwner : isActive) ? ' active' : '')} onClick={() => setMenu(false)}>
                   <Icon name={icon} size={17} /><span>{label}</span>{count ? <span className="nav-count">{count}</span> : null}
                 </NavLink>
               );
@@ -213,9 +220,10 @@ export default function Layout() {
         </div>
       </nav>
       <main className="panel">
-        {db.demo && !isApp && <div className="demo-bar"><Chip kind="lime">Sample data</Chip><span className="small">The numbers are made up so you can try every screen. Clear them in <Link to="/settings#data" className="u">Settings</Link> when you're ready to use real data.</span></div>}
-        <Outlet />
+        {db.demo && !isApp && <div className="demo-bar"><Chip kind="lime">Sample data</Chip><span className="small demo-text">The numbers are made up so you can try every screen. Clear them in <Link to="/settings#data" className="u">Settings</Link> when you're ready to use real data.</span></div>}
+        <Outlet context={{ openMenu: () => setMenu(true) }} />
       </main>
+      {mobile && !isDriver && <MobileTabbar mobile fixed />}
       <DayClose open={dc} onClose={() => setDc(false)} />
       {toast && <div className={'toast ' + (toast.kind || 'ok')} role="status" key={toast.id}><Icon name={toast.kind === 'bad' ? 'alert' : 'check'} size={16} /> {toast.msg}</div>}
     </div>

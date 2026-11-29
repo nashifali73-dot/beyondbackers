@@ -33,8 +33,12 @@ The app uses hash routing (`/#/dispatch`), so the `dist/` folder works on any st
 | Partners | Khader, Risvan and Faisal: capital in, drawings, loans, profit share, equity % with dated history, capital statement, checklist. Unconfirmed figures show **TBC** |
 | Reports | Profit & loss plus 8 reports, each exporting to Excel (CSV) or printing to PDF |
 | Settings | Business profile, products, prices and **recipes**, raw materials, shops, users, preferences, backup/restore, sample data, clear entries |
-| Owner mobile (`/#/owner`) | Phone view: Home, Vans, Money, Returns, Reports |
+| Owner mobile (`/#/owner`) | Phone view: Home, Vans, Money, Returns, Reports. **On a phone the app opens straight into it**, and the bottom menu stays on every page. The ☰ button opens the full menu |
 | Driver app (`/#/driver`) | Company van driver: shop billing (cash/UPI/credit), returns, evening settlement with cash check |
+
+## On a phone
+
+Below 900 px wide, the app switches to the owner mobile app: Home is the owner home screen, the dark bottom menu (Home · Vans · Money · Returns · Reports) stays on every page, and the full menu (☰) reaches every other screen. On a computer, `/` is the dashboard and `/#/owner` previews the phone view.
 
 ## Business rules built in
 

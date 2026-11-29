@@ -255,22 +255,33 @@ td input.input { padding: 8px 10px; min-width: 70px; }
   .main-side { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
+  html, body { background: #f3f3f0; }
   .shell { padding: 0; display: block; }
-  .mobilebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; color: #fff; position: sticky; top: 0; z-index: 30; background: var(--bg); }
+  .shell.has-tabbar { padding-bottom: 96px; }
+  .mobilebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 6px; position: sticky; top: 0; z-index: 30; background: #f3f3f0; }
   .brand-sm { font-size: 16px; }
   .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 60; background: var(--ink); width: 280px; max-height: none; transform: translateX(-100%); transition: transform .2s; padding: 12px 10px; }
   .sidebar.open { transform: none; }
   .close-menu { display: inline-flex !important; }
   .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 50; }
-  .panel { border-radius: 22px 22px 0 0; padding: 16px; min-height: calc(100vh - 64px); }
-  .ph-title h1 { font-size: 23px; }
-  .search-box { width: auto; flex: 1; }
-  .pagehead .search:first-of-type { flex: 1; }
+  .panel { border-radius: 0; padding: 8px 16px 16px; min-height: 0; background: #f3f3f0; gap: 14px; }
+  .panel .card, .panel .kpi { border: none; border-radius: 20px; }
+  .panel .kpi-hi { border: none; }
+  .ph-title h1 { font-size: 22px; }
+  .ph-title p { font-size: 13px; }
+  .pagehead .search:has(.search-box) { display: none; }
+  .pagehead .btn { width: 100%; }
   .grid2 { grid-template-columns: minmax(0, 1fr); }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi-value { font-size: 21px; }
-  .shell-app .panel { padding: 0; background: #f3f3f0; }
-  .shell-app .phone { border-radius: 0; min-height: calc(100vh - 64px); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { padding: 12px; gap: 6px; }
+  .kpi-value { font-size: 20px; }
+  .kpi-icon { width: 28px; height: 28px; }
+  .demo-bar { display: none; }
+  .shell-app .panel { padding: 0; }
+  .shell-app .phone { border-radius: 0; min-height: 100vh; max-width: none; }
+  .tabbar-fixed, .shell-app .tabbar { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 12px 12px; z-index: 40; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .shell-app .phone-body { padding-bottom: 96px; }
+  .toast { bottom: 96px; }
 }
 @media (max-width: 480px) {
   .barchart { gap: 6px; }
